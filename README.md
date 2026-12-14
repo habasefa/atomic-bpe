@@ -6,7 +6,7 @@ The first project in the atomic series. By the end you have a working tokenizer 
 
 For anyone who has used a tokenizer and wants to know what happens inside. One language and its test runner are the whole prerequisite. No ML background, no GPU.
 
-**Status: stage 0.** No code yet. What exists so far is the method, not the implementation.
+**Status: stage 0 done.** Python and pytest are set up, with one check that passes. Next is stage 1, counting adjacent pairs.
 
 ## How this is built
 
@@ -41,7 +41,7 @@ Eleven symbols become four. The useful output is the four merge rules, not the s
 
 Stage 0 is setup. Stages 1-4 are the algorithm above. Stages 5-8 turn it into a tokenizer. Nothing past that is scheduled.
 
-- [ ] 0. Pick a language. Add one check that fails. Make it pass.
+- [x] 0. Pick a language. Add one check that fails. Make it pass.
 - [ ] 1. Count adjacent pairs.
 - [ ] 2. Choose the most frequent pair.
 - [ ] 3. Merge that pair everywhere it occurs.
@@ -75,6 +75,11 @@ merge_pair("abab", ("a", "b"), "X") ->  "XX"
 ```
 
 The real commands arrive at stage 0: install, run the checks, and one demo that prints a merge. They land in the same commit as the first function, and they must work from a clean clone.
+
+```bash
+uv sync
+uv run pytest
+```
 
 ## What this repo will not do yet
 
