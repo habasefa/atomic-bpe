@@ -1,87 +1,121 @@
 # AGENTS.md
 
-Rules for every repo in the atomic series. The repo's [README.md](README.md) says what that repo is and why it exists; this file says how to work on it. Both bind.
+Atomic is a research-oriented series of ML and ML systems projects. The README defines what each repository investigates; this file defines how to work on it.
 
-## The rule
+The objective is scientific understanding through implementation, experimentation, and measurement. These are research artifacts, not tutorials or production applications.
 
-Build one function. Then stop.
+## 1. The Rule
 
-A function is in when:
+**Build one function. Then stop.**
 
-1. Its name says the one thing it does.
-2. You can say, in a sentence, why that step exists in the algorithm. Derived here, not hidden inside a library.
-3. A small check fails if the function is wrong.
-4. Nothing else landed in the same change.
+A change is complete when:
 
-If the next thought is a second function, that is the next change. Do the first, stop, and say what the second is. Start with the simplest version that is still the real algorithm.
+- The mathematical or algorithmic justification is understood.
+- The simplest correct implementation exists.
+- A meaningful correctness check passes.
+- All previous checks still pass.
+- Nothing unrelated was introduced.
 
-## The series
+Apply the same discipline to experiments and benchmarks. One logical change per commit. State what comes next, but do not implement it.
 
-Each repo answers one question and stops. Later ones build on what earlier ones make obvious; they do not share code by default.
+## 2. Implementation
 
-| Repo | Scope |
+- Start from primary literature and derive the mathematics.
+- Implement core algorithms from scratch using PyTorch or lower-level tools where appropriate.
+- Use existing implementations as correctness and performance references.
+- Verify outputs, gradients, numerical stability, and mathematical invariants.
+- Prefer explicit tensor operations and readable mathematical implementations.
+- Establish correctness before optimization.
+- Avoid premature abstractions, unnecessary dependencies, frameworks, and production infrastructure.
+- Respect repository scope and non-goals.
+
+## 3. Experimental Rigor
+
+- Define the research question, hypothesis, baseline, variables, and evaluation protocol.
+- Conduct controlled experiments, ablations, and sensitivity analyses.
+- Match parameter counts, token budgets, FLOPs, or wall-clock time according to the research question.
+- Maintain independent training, validation, and test sets.
+- Run multiple seeds where feasible and report uncertainty.
+- Investigate unexpected and negative results.
+- Never silently change experimental conditions or cherry-pick results.
+
+## 4. Evaluation and Benchmarking
+
+Select metrics relevant to the research question.
+
+| Area | Metrics |
 | --- | --- |
-| atomic-bpe | BPE tokenizer from scratch |
-| atomic-llm | GPT, LLaMA, RoPE, GQA and MoE |
-| atomic-train | Pretraining, scaling and distributed training |
-| atomic-lora | Parameter-efficient fine-tuning |
-| atomic-rl | RLHF, PPO, DPO and GRPO |
-| atomic-attention | FlashAttention and optimized attention kernels |
-| atomic-quant | GPTQ and low-precision computation |
-| atomic-infer | PagedAttention, continuous batching, prefix caching and speculative decoding |
-| atomic-serve | Distributed inference, scheduling and prefill/decode disaggregation |
+| Tokenization | Compression, bytes/token, throughput, memory |
+| Language modeling | Cross-entropy loss, perplexity, bits/byte, generalization gap |
+| Training | Tokens/s, convergence, FLOPs, MFU, peak memory, compute to target loss |
+| Inference | TTFT, TPOT, prefill/decode throughput, P50/P95/P99 latency, KV-cache memory |
+| GPU kernels | Latency, bandwidth, arithmetic intensity, occupancy, numerical error |
+| Distributed systems | Communication cost, scaling efficiency, computation/communication overlap |
+| Post-training | Reward, win rate, KL divergence, task performance, training stability |
 
-Shared ideas get re-derived in the repo that needs them. Pull a piece out for reuse only after both sides are already clear.
+Perplexity comparisons require equivalent tokenization and evaluation protocols. Use bits per byte when comparing different tokenizers on identical held-out text.
 
-## Choosing the next change
+For performance benchmarks:
 
-The road in the repo's README is the queue. Take the lowest unchecked stage.
+- Use meaningful baselines and representative workloads.
+- Warm up and account for asynchronous GPU execution.
+- Separate compilation, initialization, and steady-state costs.
+- Report repetitions, variability, hardware, precision, and software versions.
+- Verify numerical equivalence before claiming speedups.
 
-- If there is no road yet, adding one is the first change.
-- Stage 0 of a new repo: choose a language, add a check that fails, make it pass.
-- A stage starts only when the one before it passes its check.
-- If a stage turns out to be two functions, split the stage in the README. Do not do both in one change.
-- Asked for work outside the current stage? Name the stage or the non-goal it belongs to and leave it out of this change.
+## 5. Computational Analysis
 
-## Staying in scope
+Derive and measure relevant computational costs:
 
-Work only on the question this repo answers. The table above says where each question belongs.
+- Parameter count and FLOPs.
+- Activation, gradient, optimizer, and KV-cache memory.
+- Memory traffic and arithmetic intensity.
+- Communication volume and theoretical performance bounds.
 
-- If a task belongs to another repo, name that repo and stop. A tokenizer change does not become a training script.
-- Do not import code from a sibling repo. Compare against it, do not depend on it.
-- Do not build the next repo's feature here because it would be convenient. There is a repo for it.
+Use PyTorch Profiler, Nsight Systems, and Nsight Compute where appropriate.
 
-## Order of work
+Identify whether workloads are compute-, memory-, communication-, or overhead-bound. Optimize measured bottlenecks, not assumed ones.
 
-1. Write the check first. It must fail for the right reason.
-2. Write the function until it passes.
-3. Run every check. Nothing that passed before may fail.
-4. Commit once: one function, one message, and the stage's checkbox if it is now true.
+The initial hardware is a GTX 1650 with 4 GB VRAM. Design feasible pilot experiments and document hardware limitations. Do not extrapolate unsupported conclusions.
 
-## Commit messages
+## 6. Reproducibility and Results
 
-State the stage, the function, and the reason the step exists:
+Every empirical result must be traceable to:
 
-```
-stage 1: <function> — <why this step is in the algorithm>
-```
+- Code revision and experiment configuration.
+- Dataset, preprocessing, tokenizer, and model configuration.
+- Hyperparameters, seeds, hardware, and software versions.
+- Raw measurements and reproduction commands.
 
-For example, in atomic-bpe:
+Generate publication-quality figures from recorded data: learning curves, loss versus tokens/FLOPs/time, scaling laws, ablations, throughput, latency, memory consumption, and roofline analysis where applicable.
 
-```
-stage 1: count adjacent pairs — the merge is whichever pair appears most often
-```
+Explain why results occur, not merely what the figures show.
 
-## Do not
+Distinguish theoretical estimates, hypotheses, and measured results. Never fabricate data, citations, or conclusions.
 
-- Skip a stage, or land two functions in one change.
-- Add a library that does the algorithm for you.
-- Add a CLI, a faster path, or an edge case before the stage that asks for it.
-- Optimize or generalize before the slow version is correct.
-- Touch files the change does not need.
+## 7. Documentation
 
-The non-goals in the repo's README are binding as well: whatever that repo says it will not do yet, it does not do yet.
+The README should contain the research questions, references, mathematical foundations, scope, principal findings, and reproduction instructions.
 
-## End state
+Maintain a technical research report covering methodology, baselines, experiments, quantitative results, interpretation, and limitations.
 
-Each repo's README holds its definition of done. Work toward it; do not claim it before it holds.
+Create experiment, benchmark, analysis, and result directories only when needed. Do not build infrastructure speculatively.
+
+Write for ML researchers and systems engineers. No tutorial filler, marketing language, or unsupported claims of novelty.
+
+## 8. Definition of Done
+
+Working code is not sufficient.
+
+A research project is complete when its questions have been addressed through:
+
+- Mathematically justified implementations.
+- Correctness and numerical verification.
+- Meaningful baselines and controlled experiments.
+- Quantitative evaluation and performance analysis.
+- Reproducible measurements, figures, and conclusions.
+- Explicit limitations and negative results.
+
+After each change, report what was done, why, what was verified or measured, and what comes next.
+
+**Understand. Implement. Verify. Measure. Explain.**
