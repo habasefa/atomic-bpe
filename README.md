@@ -1,8 +1,12 @@
 # atomic-bpe
 
-The first project in the atomic series. Byte-pair encoding, built from first principles, one function at a time.
+Byte-pair encoding, built from first principles, one function at a time.
 
-Later projects, starting with atomic-llm, sit on what this one makes obvious: how text becomes tokens. They are separate repos. This one does not try to become them.
+The first project in the atomic series. By the end you have a working tokenizer whose every line you can defend, because you wrote the line and the check that proves it.
+
+For anyone who has used a tokenizer and wants to know what happens inside. One language and its test runner are the whole prerequisite. No ML background, no GPU.
+
+**Status: stage 0.** No code yet. The first commit is the rule, not the implementation.
 
 ## The rule
 
@@ -19,22 +23,81 @@ If the next thought is a second function, that is the next change. Start with th
 
 ## What BPE is, here
 
-Byte-pair encoding compresses a sequence by repeatedly merging the pair that shows up most often.
-
-The algorithm is four steps. Each step is a function, and each function waits its turn:
+Byte-pair encoding compresses a sequence by repeatedly merging the pair that appears most often. Three functions do the work; a fourth calls them in a loop:
 
 1. Count how often each adjacent pair appears.
 2. Choose the most frequent pair.
-3. Merge that pair everywhere it occurs.
-4. Repeat until the vocabulary is the size you asked for.
+3. Replace that pair everywhere it occurs with one new symbol.
+4. Train: repeat 1-3 until the vocabulary reaches the size you asked for.
 
-A command-line tool, special tokens, and Unicode edge cases come after those four exist and the checks pass. A faster implementation comes after the slow one is understood.
+Each merge mints one new symbol. Starting from 256 bytes, a vocabulary of 260 is four merges. Training is only half a tokenizer: the merges are what you keep. Encoding replays them on new text, and decoding turns the result back into the original text.
+
+A worked example, on characters instead of bytes, ties going to the pair that appears first:
+
+```
+aaabdaaabac
+aa x4  ->  ZabdZabac
+Za x2  ->  YbdYbac
+Yb x2  ->  XdXac
+Xd x1  ->  WXac
+```
+
+Eleven symbols become four. The useful output is the four merge rules, not the short string.
+
+## The road
+
+Stage 0 is setup. Stages 1-4 are the algorithm above. Stages 5-8 turn it into a tokenizer. Nothing past that is scheduled.
+
+- [ ] 0. Pick a language. Add one check that fails. Make it pass.
+- [ ] 1. Count adjacent pairs.
+- [ ] 2. Choose the most frequent pair.
+- [ ] 3. Merge that pair everywhere it occurs.
+- [ ] 4. Train: loop until the vocabulary is the size asked for.
+- [ ] 5. Encode: text to token ids, applying the learned merges in order.
+- [ ] 6. Decode: token ids back to the exact text.
+- [ ] 7. Bytes, not characters, so no input is lost.
+- [ ] 8. A CLI: train on a file, print a few merges, encode one line.
+
+A stage starts only when the one before it passes its check. A regex prepass, special tokens, save/load, and a faster implementation are not stages yet. They arrive once a stage above them is true and you can say why.
+
+**Done means:** encode then decode returns the input exactly, byte for byte, for text you did not write, including accents and emoji. Not close enough. The same bytes back.
+
+## How to read this repo
+
+The history is the syllabus. Each commit adds one function and its check, and its message says why that step belongs in the algorithm. Oldest first:
+
+```bash
+git log --reverse --oneline
+```
+
+Working through it yourself? Take the next unchecked stage, write the check first, and don't open a later commit until it passes. Your derivation is the point.
+
+## Checks
+
+One check per function, named after the claim it makes. A check is a claim, not a demo:
+
+```
+count_pairs("aba")                  ->  {("a", "b"): 1, ("b", "a"): 1}
+merge_pair("abab", ("a", "b"), "X") ->  "XX"
+```
+
+The real commands arrive at stage 0: install, run the checks, and one demo that prints a merge. They land in the same commit as the first function, and they must work from a clean clone.
 
 ## What this repo will not do yet
 
 - Wrap an existing tokenizer and call that the work.
 - Train a model. That is atomic-llm.
 - Add a function because a full tokenizer usually has it.
+- Optimize before the slow version is understood.
+
+## References
+
+Why BPE, then the smallest complete implementation, then the one you check against. Compare with these at the end; don't start from them.
+
+- Sennrich, Haddow, and Birch, [Neural Machine Translation of Rare Words with Subword Units](https://arxiv.org/abs/1508.07909) (2016). Where BPE enters NLP.
+- Radford et al., [Language Models are Unsupervised Multitask Learners](https://d4mucfpksywv.cloudfront.net/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019). GPT-2 and byte-level BPE.
+- Karpathy, [minbpe](https://github.com/karpathy/minbpe). The smallest complete implementation, with exercises.
+- OpenAI, [tiktoken](https://github.com/openai/tiktoken). A production tokenizer to compare against.
 
 ## Series
 
@@ -43,4 +106,4 @@ A command-line tool, special tokens, and Unicode edge cases come after those fou
 | atomic-bpe | How does text become tokens? |
 | atomic-llm | How does a small language model train and run on those tokens? |
 
-Shared ideas get re-derived in the repo that needs them. Pull a piece out for reuse only after both sides are already clear.
+Later projects sit on what this one makes obvious. They are separate repos. This one does not try to become them. Shared ideas get re-derived in the repo that needs them; pull a piece out for reuse only after both sides are clear.
