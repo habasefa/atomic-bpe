@@ -8,6 +8,19 @@ For anyone who has used a tokenizer and wants to know what happens inside. One l
 
 **Status: stage 0 done.** Python and pytest are set up, with one check that passes. Next is stage 1, counting adjacent pairs.
 
+## Environment
+
+One install step, one check command. The only prerequisite is [uv](https://docs.astral.sh/uv/); it fetches the Python and pytest it needs.
+
+```bash
+uv sync          # create .venv, install pytest from uv.lock
+uv run pytest    # run every check
+```
+
+`uv sync` installs exactly what `uv.lock` pins, so a clean clone runs the same checks as any other. `.python-version` pins Python 3.12; move it deliberately and re-lock if you do.
+
+Code lives in `src/atomic_bpe/`, checks in `tests/`, tool config in `pyproject.toml`. Nothing else is needed: no GPU, no model weights, no data files.
+
 ## How this is built
 
 Build one function. Then stop.
@@ -74,12 +87,7 @@ count_pairs("aba")                  ->  {("a", "b"): 1, ("b", "a"): 1}
 merge_pair("abab", ("a", "b"), "X") ->  "XX"
 ```
 
-The real commands arrive at stage 0: install, run the checks, and one demo that prints a merge. They land in the same commit as the first function, and they must work from a clean clone.
-
-```bash
-uv sync
-uv run pytest
-```
+The commands are in [Environment](#environment). They must work from a clean clone.
 
 ## What this repo will not do yet
 
