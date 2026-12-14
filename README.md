@@ -6,20 +6,13 @@ The first project in the atomic series. By the end you have a working tokenizer 
 
 For anyone who has used a tokenizer and wants to know what happens inside. One language and its test runner are the whole prerequisite. No ML background, no GPU.
 
-**Status: stage 0.** No code yet. The first commit is the rule, not the implementation.
+**Status: stage 0.** No code yet. What exists so far is the method, not the implementation.
 
-## The rule
+## How this is built
 
 Build one function. Then stop.
 
-A function is in when:
-
-1. Its name says the one thing it does.
-2. You can say, in a sentence, why that step exists in the algorithm. Derived here, not hidden inside a library.
-3. A small check fails if the function is wrong.
-4. Nothing else landed in the same change.
-
-If the next thought is a second function, that is the next change. Start with the simplest version that is still the real algorithm. Add speed, files, or edge cases only when you can point at the reason.
+One commit per function, with the check that proves it, and nothing else in the same change. The rules that make that explicit — what counts as a finished function, how to pick the next change, what to leave out — live in [AGENTS.md](AGENTS.md), because they bind whoever writes the next commit, not just readers.
 
 ## What BPE is, here
 
@@ -101,9 +94,18 @@ Why BPE, then the smallest complete implementation, then the one you check again
 
 ## Series
 
-| Repo | Question it answers |
+Each repo answers one question and stops.
+
+| Repo | Scope |
 | --- | --- |
-| atomic-bpe | How does text become tokens? |
-| atomic-llm | How does a small language model train and run on those tokens? |
+| atomic-bpe | BPE tokenizer from scratch |
+| atomic-llm | GPT, LLaMA, RoPE, GQA and MoE |
+| atomic-train | Pretraining, scaling and distributed training |
+| atomic-lora | Parameter-efficient fine-tuning |
+| atomic-rl | RLHF, PPO, DPO and GRPO |
+| atomic-attention | FlashAttention and optimized attention kernels |
+| atomic-quant | GPTQ and low-precision computation |
+| atomic-infer | PagedAttention, continuous batching, prefix caching and speculative decoding |
+| atomic-serve | Distributed inference, scheduling and prefill/decode disaggregation |
 
 Later projects sit on what this one makes obvious. They are separate repos. This one does not try to become them. Shared ideas get re-derived in the repo that needs them; pull a piece out for reuse only after both sides are clear.
