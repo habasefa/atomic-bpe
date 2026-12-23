@@ -6,7 +6,7 @@ The first project in the atomic series. By the end you have a working tokenizer 
 
 For anyone who has used a tokenizer and wants to know what happens inside. One language and its test runner are the whole prerequisite. No ML background, no GPU.
 
-**Status: stage 7 done.** Training and encoding work on UTF-8 bytes, so unseen characters round-trip byte for byte. Next is stage 8, a command-line interface.
+**Status: stage 8 done.** A byte-level BPE tokenizer and its CLI. `uv run pytest` runs the checks; `uv run atomic-bpe --help` shows the CLI.
 
 ## Environment
 
@@ -20,6 +20,16 @@ uv run pytest    # run every check
 `uv sync` installs exactly what `uv.lock` pins, so a clean clone runs the same checks as any other. `.python-version` pins Python 3.12; move it deliberately and re-lock if you do.
 
 Code lives in `src/atomic_bpe/`, checks in `tests/`, tool config in `pyproject.toml`. Nothing else is needed: no GPU, no model weights, no data files.
+
+## CLI
+
+Train on a UTF-8 file, print the first few learned merges, and encode a line:
+
+```bash
+uv run atomic-bpe corpus.txt --vocab-size 300 --show 5 --encode "one line"
+```
+
+Without `--encode` it encodes the file's first line.
 
 ## How this is built
 
@@ -62,7 +72,7 @@ Stage 0 is setup. Stages 1-4 are the algorithm above. Stages 5-8 turn it into a 
 - [x] 5. Encode: text to token ids, applying the learned merges in order.
 - [x] 6. Decode: token ids back to the exact text.
 - [x] 7. Bytes, not characters, so no input is lost.
-- [ ] 8. A CLI: train on a file, print a few merges, encode one line.
+- [x] 8. A CLI: train on a file, print a few merges, encode one line.
 
 A stage starts only when the one before it passes its check. A regex prepass, special tokens, save/load, and a faster implementation are not stages yet. They arrive once a stage above them is true and you can say why.
 
