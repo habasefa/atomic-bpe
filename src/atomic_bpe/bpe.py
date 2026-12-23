@@ -59,3 +59,16 @@ def train(text, vocab_size):
         merges[pair] = next_id
         next_id += 1
     return vocab, merges
+
+
+def encode(text, vocab, merges):
+    """Encode text into token ids by replaying the learned merges in order."""
+    token_to_id = {
+        piece: token_id
+        for token_id, piece in vocab.items()
+        if len(piece) == 1
+    }
+    tokens = [token_to_id[character] for character in text]
+    for pair, new_id in merges.items():
+        tokens = merge_pair(tokens, pair, new_id)
+    return tokens
