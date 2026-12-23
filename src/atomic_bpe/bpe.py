@@ -19,3 +19,23 @@ def choose_best_pair(pair_counts):
             best_pair = pair
             best_count = count
     return best_pair
+
+
+def merge_pair(sequence, pair, new_symbol):
+    """Replace each non-overlapping occurrence of pair with new_symbol."""
+    merged = []
+    index = 0
+    while index < len(sequence):
+        if (
+            index + 1 < len(sequence)
+            and sequence[index] == pair[0]
+            and sequence[index + 1] == pair[1]
+        ):
+            merged.append(new_symbol)
+            index += 2
+        else:
+            merged.append(sequence[index])
+            index += 1
+    if isinstance(sequence, str):
+        return "".join(merged)
+    return merged

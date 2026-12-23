@@ -6,7 +6,7 @@ The first project in the atomic series. By the end you have a working tokenizer 
 
 For anyone who has used a tokenizer and wants to know what happens inside. One language and its test runner are the whole prerequisite. No ML background, no GPU.
 
-**Status: stage 2 done.** The most frequent pair is chosen, with ties going to the pair that appears first. Next is stage 3, merging that pair everywhere it occurs.
+**Status: stage 3 done.** A pair is merged everywhere it occurs, left to right. Next is stage 4, training the pair counts and merges up to the requested vocabulary size.
 
 ## Environment
 
@@ -57,7 +57,7 @@ Stage 0 is setup. Stages 1-4 are the algorithm above. Stages 5-8 turn it into a 
 - [x] 0. Pick a language. Add one check that fails. Make it pass.
 - [x] 1. Count adjacent pairs.
 - [x] 2. Choose the most frequent pair.
-- [ ] 3. Merge that pair everywhere it occurs.
+- [x] 3. Merge that pair everywhere it occurs.
 - [ ] 4. Train: loop until the vocabulary is the size asked for.
 - [ ] 5. Encode: text to token ids, applying the learned merges in order.
 - [ ] 6. Decode: token ids back to the exact text.
