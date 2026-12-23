@@ -39,3 +39,23 @@ def merge_pair(sequence, pair, new_symbol):
     if isinstance(sequence, str):
         return "".join(merged)
     return merged
+
+
+def train(text, vocab_size):
+    """Learn merges until the vocabulary reaches vocab_size."""
+    alphabet = sorted(set(text))
+    vocab = {index: character for index, character in enumerate(alphabet)}
+    token_to_id = {character: index for index, character in enumerate(alphabet)}
+    tokens = [token_to_id[character] for character in text]
+    merges = {}
+    next_id = len(vocab)
+    while len(vocab) < vocab_size:
+        pair_counts = count_pairs(tokens)
+        if not pair_counts:
+            break
+        pair = choose_best_pair(pair_counts)
+        tokens = merge_pair(tokens, pair, next_id)
+        vocab[next_id] = vocab[pair[0]] + vocab[pair[1]]
+        merges[pair] = next_id
+        next_id += 1
+    return vocab, merges
