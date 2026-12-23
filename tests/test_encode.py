@@ -1,8 +1,8 @@
-from atomic_bpe.bpe import encode, train
+from atomic_bpe.bpe import BASE_VOCAB_SIZE, encode, train
 
 
 def test_encode_replays_the_learned_merges_in_order():
-    vocab, merges = train("aaabdaaabac", 8)
-    assert encode("aaabdaaabac", vocab, merges) == [7, 6, 0, 2]
-    assert encode("aaab", vocab, merges) == [6]
-    assert encode("", vocab, merges) == []
+    vocab, merges = train("aaabdaaabac", BASE_VOCAB_SIZE + 4)
+    assert encode("aaabdaaabac", merges) == [259, 258, 97, 99]
+    assert encode("aaab", merges) == [258]
+    assert encode("", merges) == []

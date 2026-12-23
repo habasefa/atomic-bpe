@@ -1,5 +1,7 @@
 """Byte-pair encoding, built from first principles, one function at a time."""
 
+BASE_VOCAB_SIZE = 256
+
 
 def count_pairs(sequence):
     """Count every adjacent pair in a sequence."""
@@ -42,13 +44,14 @@ def merge_pair(sequence, pair, new_symbol):
 
 
 def train(text, vocab_size):
-    """Learn merges until the vocabulary reaches vocab_size."""
-    alphabet = sorted(set(text))
-    vocab = {index: character for index, character in enumerate(alphabet)}
-    token_to_id = {character: index for index, character in enumerate(alphabet)}
-    tokens = [token_to_id[character] for character in text]
+    """Learn byte-level merges until the vocabulary reaches vocab_size."""
+    if vocab_size < BASE_VOCAB_SIZE:
+        raise ValueError(f"vocab_size must be at least {BASE_VOCAB_SIZE}")
+
+    vocab = {byte: bytes([byte]) for byte in range(BASE_VOCAB_SIZE)}
+    tokens = list(text.encode("utf-8"))
     merges = {}
-    next_id = len(vocab)
+    next_id = BASE_VOCAB_SIZE
     while len(vocab) < vocab_size:
         pair_counts = count_pairs(tokens)
         if not pair_counts:
@@ -61,19 +64,14 @@ def train(text, vocab_size):
     return vocab, merges
 
 
-def encode(text, vocab, merges):
+def encode(text, merges):
     """Encode text into token ids by replaying the learned merges in order."""
-    token_to_id = {
-        piece: token_id
-        for token_id, piece in vocab.items()
-        if len(piece) == 1
-    }
-    tokens = [token_to_id[character] for character in text]
+    tokens = list(text.encode("utf-8"))
     for pair, new_id in merges.items():
         tokens = merge_pair(tokens, pair, new_id)
     return tokens
 
 
 def decode(token_ids, vocab):
-    """Turn token ids back into text."""
-    return "".join(vocab[token_id] for token_id in token_ids)
+    """Decode token ids back into the exact UTF-8 text."""
+    return b"".join(vocab[token_id] for token_id in token_ids).decode("utf-8")
