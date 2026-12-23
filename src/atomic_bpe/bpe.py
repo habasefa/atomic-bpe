@@ -72,3 +72,8 @@ def encode(text, vocab, merges):
     for pair, new_id in merges.items():
         tokens = merge_pair(tokens, pair, new_id)
     return tokens
+
+
+def decode(token_ids, vocab):
+    """Turn token ids back into text."""
+    return "".join(vocab[token_id] for token_id in token_ids)

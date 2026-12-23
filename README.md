@@ -6,7 +6,7 @@ The first project in the atomic series. By the end you have a working tokenizer 
 
 For anyone who has used a tokenizer and wants to know what happens inside. One language and its test runner are the whole prerequisite. No ML background, no GPU.
 
-**Status: stage 5 done.** Learned merges are replayed in order to encode text into token ids. Next is stage 6, decoding ids back to the exact text.
+**Status: stage 6 done.** Token ids decode back to the exact text within the character vocabulary. Next is stage 7, switching from characters to bytes so nothing is lost.
 
 ## Environment
 
@@ -60,7 +60,7 @@ Stage 0 is setup. Stages 1-4 are the algorithm above. Stages 5-8 turn it into a 
 - [x] 3. Merge that pair everywhere it occurs.
 - [x] 4. Train: loop until the vocabulary is the size asked for.
 - [x] 5. Encode: text to token ids, applying the learned merges in order.
-- [ ] 6. Decode: token ids back to the exact text.
+- [x] 6. Decode: token ids back to the exact text.
 - [ ] 7. Bytes, not characters, so no input is lost.
 - [ ] 8. A CLI: train on a file, print a few merges, encode one line.
 
